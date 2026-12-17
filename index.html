@@ -7,13 +7,116 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://cdn.datatables.net/2.3.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --tea-green: #ccd5aeff;
+      --beige: #e9edc9ff;
+      --cornsilk: #fefae0ff;
+      --papaya-whip: #faedcdff;
+      --light-bronze: #d4a373ff;
+      --ink-dark: #2c241b;
+      --ink-muted: #5c5346;
+    }
+
+    body.theme-body {
+      background-color: var(--cornsilk);
+      color: var(--ink-dark);
+    }
+
+    .theme-navbar {
+      background-color: var(--papaya-whip);
+      border-bottom: 1px solid var(--light-bronze);
+    }
+
+    .theme-brand-icon {
+      background-color: var(--light-bronze);
+      color: var(--ink-dark);
+    }
+
+    .theme-card {
+      background-color: #fff;
+      border: 1px solid var(--tea-green);
+    }
+
+    .theme-primary-button {
+      background-color: var(--light-bronze);
+      border-color: var(--light-bronze);
+      color: var(--ink-dark);
+    }
+
+    .theme-primary-button:hover,
+    .theme-primary-button:focus {
+      background-color: #c4905e;
+      border-color: #c4905e;
+      color: var(--ink-dark);
+    }
+
+    #studentTable {
+      --bs-table-bg: #fff;
+      --bs-table-color: var(--ink-dark);
+      --bs-table-striped-bg: var(--cornsilk);
+      --bs-table-hover-bg: var(--papaya-whip);
+    }
+
+    .theme-table-head {
+      --bs-table-bg: var(--tea-green);
+      --bs-table-color: var(--ink-dark);
+      --bs-table-border-color: var(--light-bronze);
+    }
+
+    .theme-row-editing > * {
+      --bs-table-bg-type: var(--beige);
+      --bs-table-bg-state: var(--beige);
+    }
+
+    .input-group-text {
+      background-color: var(--papaya-whip);
+      border-color: var(--tea-green);
+      color: var(--ink-dark);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--light-bronze);
+      box-shadow: 0 0 0 0.2rem rgba(212, 163, 115, 0.35);
+    }
+
+    .pagination .page-link {
+      border-color: var(--tea-green);
+      color: var(--ink-dark);
+    }
+
+    .pagination .page-item.active .page-link {
+      background-color: var(--light-bronze);
+      border-color: var(--light-bronze);
+      color: var(--ink-dark);
+    }
+
+    .badge-active,
+    .badge-gpa-high {
+      background-color: var(--tea-green);
+      color: var(--ink-dark);
+    }
+
+    .badge-leave,
+    .badge-gpa-low {
+      background-color: var(--papaya-whip);
+      color: var(--ink-dark);
+    }
+
+    .badge-graduated,
+    .badge-gpa-mid {
+      background-color: var(--beige);
+      color: var(--ink-dark);
+    }
+  </style>
 </head>
-<body class="min-vh-100 d-flex flex-column bg-light">
-  <header class="bg-white border-bottom shadow-sm">
+<body class="theme-body min-vh-100 d-flex flex-column">
+  <header class="theme-navbar shadow-sm">
     <nav class="navbar py-3">
       <div class="container-fluid px-4">
         <div class="d-flex align-items-center gap-3">
-          <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white p-2">
+          <span class="theme-brand-icon d-inline-flex align-items-center justify-content-center rounded-3 p-2">
             <i class="bi bi-mortarboard-fill fs-4" aria-hidden="true"></i>
           </span>
           <div>
@@ -26,14 +129,14 @@
   </header>
 
   <main class="container-fluid px-4 py-4 flex-grow-1">
-    <section class="card border-0 shadow-sm rounded-3" aria-label="Student records">
+    <section class="card theme-card shadow-sm rounded-3" aria-label="Student records">
       <div class="card-body p-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
           <div>
             <h2 class="h5 mb-1">Student Directory</h2>
             <p class="small text-secondary mb-0">Manage academic records with inline editing.</p>
           </div>
-          <button id="addNewStudentBtn" type="button" class="btn btn-primary btn-sm fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2">
+          <button id="addNewStudentBtn" type="button" class="btn theme-primary-button btn-sm fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
             <span>Add New Student</span>
           </button>
@@ -63,7 +166,7 @@
 
         <div class="table-responsive border rounded-2">
           <table id="studentTable" class="table table-hover table-striped align-middle mb-0 w-100">
-            <thead class="table-light">
+            <thead class="theme-table-head">
               <tr class="text-nowrap small text-uppercase">
                 <th scope="col">Student ID</th>
                 <th scope="col">Full Name</th>
@@ -139,18 +242,18 @@
 
       function statusBadge(status) {
         const classes = {
-          'Active': 'bg-success-subtle text-success-emphasis',
-          'On Leave': 'bg-warning-subtle text-warning-emphasis',
-          'Graduated': 'bg-secondary-subtle text-secondary-emphasis'
+          'Active': 'badge-active',
+          'On Leave': 'badge-leave',
+          'Graduated': 'badge-graduated'
         };
-        return '<span class="badge rounded-pill ' + (classes[status] || 'bg-secondary-subtle text-secondary-emphasis') +
+        return '<span class="badge rounded-pill ' + (classes[status] || 'badge-graduated') +
           '">' + escapeHtml(status) + '</span>';
       }
 
       function gpaBadge(gpa) {
         const score = Number(gpa);
-        const badgeClass = score >= 3.8 ? 'bg-success-subtle text-success-emphasis' :
-          (score >= 3.5 ? 'bg-primary-subtle text-primary-emphasis' : 'bg-warning-subtle text-warning-emphasis');
+        const badgeClass = score >= 3.8 ? 'badge-gpa-high' :
+          (score >= 3.5 ? 'badge-gpa-mid' : 'badge-gpa-low');
         return '<span class="badge ' + badgeClass + '">' + escapeHtml(gpa) + '</span>';
       }
 
@@ -204,7 +307,14 @@
         autoWidth: false,
         dom: 'rt<"d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mt-3 pt-3 border-top"ip>',
         language: { emptyTable: 'No student records found.', zeroRecords: 'No matching student records found.' },
-        drawCallback: function () { $('#entriesSelect').val(String(this.api().page.len())); }
+        drawCallback: function () {
+          const api = this.api();
+          $('#entriesSelect').val(String(api.page.len()));
+          api.rows({ page: 'current' }).every(function () {
+            const row = this.data();
+            $(this.node()).toggleClass('theme-row-editing', Boolean(row && row._editing));
+          });
+        }
       });
 
       $('#entriesSelect').on('change', function () {

@@ -21,7 +21,7 @@ XAMPP MySQL at `127.0.0.1:3307`, database `crud-based-website`, user `root`, and
 an empty password. Override these using `DB_HOST`, `DB_PORT`, `DB_NAME`,
 `DB_USER`, and `DB_PASS` if your setup differs.
 
-## Deploy on Vercel using the community PHP runtime
+## Deploy on Vercel with Neon PostgreSQL
 
 This project is configured for `vercel-php@0.9.0`. The PHP functions are in
 `api/`, and `vercel.json` maps them to the community runtime. Vercel serves
@@ -29,25 +29,30 @@ This project is configured for `vercel-php@0.9.0`. The PHP functions are in
 
 1. Push the project to GitHub and import the repository in Vercel. Keep the
    project root set to this repository's root.
-2. Create or select a remote MySQL database that accepts connections from
-   Vercel Functions. The MySQL server running in XAMPP on your computer is not
-   reachable from Vercel.
-3. Create the `students` table in that hosted database. If the provider has
-   already selected a database for you, run the `CREATE TABLE` statement from
-   `database.sql` in that database; omit the `CREATE DATABASE` and `USE` lines
-   if the provider does not allow them.
-4. In Vercel project **Settings → Environment Variables**, set:
-   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` for MySQL.
+2. Connect the project to Neon from Vercel's Marketplace. Neon supplies
+   `DATABASE_URL`; the API uses this PostgreSQL URL on Vercel. It requires the
+   PHP PDO PostgreSQL driver (`pdo_pgsql`) in the deployed runtime.
+3. In the Neon SQL Editor, select the connected database and run the contents
+   of `database.postgres.sql` to create the `students` table. This creates an
+   empty table; existing XAMPP/MySQL records are not copied automatically.
+4. In Vercel project **Settings → Environment Variables**, confirm
+   `DATABASE_URL` is available for the deployment environments. Also set:
    - `ADMIN_USER` and `ADMIN_PASS` for the administrator login.
    - `APP_AUTH_SECRET` to a new random value of at least 32 characters.
-   - `DB_SSL_CA` if the database provider requires a CA certificate file.
-5. Redeploy after adding the variables. Open the Vercel site to view the public
-   directory, then open `/admin.html` to sign in. Successful login opens the
-   protected dashboard.
+5. Redeploy after adding or changing variables. Open the Vercel site to view
+   the public directory, then open `/admin.html` to sign in. Successful login
+   opens the protected dashboard.
 
 Never commit database credentials or `auth-config.local.php`; never put admin
 credentials in frontend JavaScript. `.env` files, the local auth config, and
 Vercel's local project folder are ignored by Git.
+
+## Database options
+
+Vercel uses Neon PostgreSQL through `DATABASE_URL`. Local XAMPP development
+continues to use the MySQL schema in `database.sql` by default, so local
+records are not changed by deploying the Neon schema. To transfer local
+records, export and import them separately after the PostgreSQL table exists.
 
 ## Authentication
 

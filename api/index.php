@@ -102,42 +102,75 @@ if ($method !== 'GET') {
 }
 
 $isVercel = getenv('VERCEL') === '1';
-$host = getenv('DB_HOST');
-$port = getenv('DB_PORT') ?: ($isVercel ? '3306' : '3307');
-$database = getenv('DB_NAME');
-$username = getenv('DB_USER');
-$password = getenv('DB_PASS');
-
-if (!$isVercel) {
-    $host = $host ?: '127.0.0.1';
-    $database = $database ?: 'crud-based-website';
-    $username = $username ?: 'root';
-    $password = $password === false ? '' : $password;
-} elseif (!$host || !$database || !$username || $password === false || $password === '') {
-    error_log('Student CRUD is missing one or more required Vercel database environment variables.');
-    respond(500, ['message' => 'Database is not configured. Set DB_HOST, DB_NAME, DB_USER, and DB_PASS in the Vercel project settings.']);
-}
-
 try {
     $pdoOptions = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ];
-    $sslCa = getenv('DB_SSL_CA');
-    if ($sslCa && defined('PDO::MYSQL_ATTR_SSL_CA')) {
-        $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
-    }
+    $databaseUrl = getenv('DATABASE_URL');
+    $usesPostgres = $databaseUrl !== false && $databaseUrl !== '';
 
-    $pdo = new PDO(
-        'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $database . ';charset=utf8mb4',
-        $username,
-        $password,
-        $pdoOptions
-    );
+    if ($usesPostgres) {
+        $parts = parse_url($databaseUrl);
+        $scheme = is_array($parts) ? strtolower($parts['scheme'] ?? '') : '';
+        $host = is_array($parts) ? ($parts['host'] ?? '') : '';
+        $database = is_array($parts) ? rawurldecode(ltrim($parts['path'] ?? '', '/')) : '';
+        $username = is_array($parts) ? rawurldecode($parts['user'] ?? '') : '';
+        $password = is_array($parts) ? rawurldecode($parts['pass'] ?? '') : '';
+        $port = is_array($parts) ? ($parts['port'] ?? 5432) : 5432;
+
+        if (
+            !in_array($scheme, ['postgres', 'postgresql'], true)
+            || $host === ''
+            || $database === ''
+            || $username === ''
+            || $password === ''
+            || !is_int($port)
+            || $port < 1
+            || $port > 65535
+            || strpbrk($host . $database, ";\r\n") !== false
+        ) {
+            error_log('Student CRUD received an invalid PostgreSQL DATABASE_URL.');
+            respond(500, ['message' => 'The DATABASE_URL setting is not a valid PostgreSQL connection URL.']);
+        }
+
+        if (!in_array('pgsql', PDO::getAvailableDrivers(), true)) {
+            error_log('Student CRUD requires the PDO PostgreSQL driver (pdo_pgsql).');
+            respond(500, ['message' => 'The server is missing the PDO PostgreSQL driver required to connect to Neon.']);
+        }
+
+        $dsn = 'pgsql:host=' . $host . ';port=' . $port . ';dbname=' . $database . ';sslmode=require';
+        $pdo = new PDO($dsn, $username, $password, $pdoOptions);
+    } else {
+        if ($isVercel) {
+            error_log('Student CRUD is missing the Neon DATABASE_URL environment variable.');
+            respond(500, ['message' => 'Database is not configured. Add the Neon DATABASE_URL variable to the Vercel project.']);
+        }
+
+        $host = getenv('DB_HOST') ?: '127.0.0.1';
+        $port = getenv('DB_PORT') ?: '3307';
+        $database = getenv('DB_NAME') ?: 'crud-based-website';
+        $username = getenv('DB_USER') ?: 'root';
+        $password = getenv('DB_PASS');
+        $password = $password === false ? '' : $password;
+
+        if (!in_array('mysql', PDO::getAvailableDrivers(), true)) {
+            error_log('Student CRUD requires the PDO MySQL driver (pdo_mysql) for local development.');
+            respond(500, ['message' => 'The server is missing the PDO MySQL driver required for the local database.']);
+        }
+
+        $sslCa = getenv('DB_SSL_CA');
+        if ($sslCa && defined('PDO::MYSQL_ATTR_SSL_CA')) {
+            $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+        }
+
+        $dsn = 'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $database . ';charset=utf8mb4';
+        $pdo = new PDO($dsn, $username, $password, $pdoOptions);
+    }
 } catch (PDOException $exception) {
     error_log('Student CRUD database connection failed: ' . $exception->getMessage());
-    respond(500, ['message' => 'Could not connect to the student database. Check the database settings and make sure MySQL is running.']);
+    respond(500, ['message' => 'Could not connect to the student database. Check the database settings and make sure the database is available.']);
 }
 
 $columns = 'id, student_id, full_name, email, phone, dob, gender, department, semester, gpa, status';
@@ -176,12 +209,14 @@ if ($method === 'POST' || $method === 'PUT') {
         }
 
         if ($method === 'POST') {
-            $statement = $pdo->prepare(
-                'INSERT INTO students (student_id, full_name, email, phone, dob, gender, department, semester, gpa, status)
-                 VALUES (:student_id, :full_name, :email, :phone, :dob, :gender, :department, :semester, :gpa, :status)'
-            );
+            $insertSql = 'INSERT INTO students (student_id, full_name, email, phone, dob, gender, department, semester, gpa, status)
+                 VALUES (:student_id, :full_name, :email, :phone, :dob, :gender, :department, :semester, :gpa, :status)';
+            if ($usesPostgres) {
+                $insertSql .= ' RETURNING id';
+            }
+            $statement = $pdo->prepare($insertSql);
             $statement->execute($fields);
-            $id = (int) $pdo->lastInsertId();
+            $id = $usesPostgres ? (int) $statement->fetchColumn() : (int) $pdo->lastInsertId();
         } else {
             $statement = $pdo->prepare(
                 'UPDATE students

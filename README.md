@@ -1,44 +1,67 @@
 # Student Records Management System
 
-This project uses the existing `crud-based-website` MySQL database and its
-`students` table. The interface is an inline CRUD table; student records are
-loaded and saved through the PHP JSON API.
+Bootstrap 5, jQuery DataTables, and a PHP/PDO API for managing student records.
+The API uses the `students` table defined in `database.sql`.
 
-## Requirements
+## Run locally with XAMPP
 
-- XAMPP with Apache, PHP (PDO MySQL enabled), and MySQL/MariaDB
-- An internet connection for the Bootstrap, jQuery, Bootstrap Icons, and
-  DataTables CDN files
-
-No separate CSS/JavaScript packages need to be downloaded or installed.
-
-## Run with XAMPP
-
-1. Keep this folder in `C:\xampp\htdocs\CRUD-based-website`.
-2. Start Apache and MySQL from the XAMPP Control Panel.
-3. Confirm the `crud-based-website` database has the `students` table. Your
-   existing database already has this table, so do not import the SQL again
-   unless creating a fresh database. `database.sql` uses `IF NOT EXISTS` and
-   does not add or replace records.
+1. Keep the project in `C:\xampp\htdocs\CRUD-based-website`.
+2. Start Apache and MySQL in the XAMPP Control Panel.
+3. Ensure the `crud-based-website` database contains the `students` table.
+   The existing local database can be used as-is.
 4. Open `http://localhost/CRUD-based-website/`.
 
-The API defaults to XAMPP MySQL at `127.0.0.1:3307`, database
-`crud-based-website`, user `root`, and an empty password. If your local MySQL
-settings differ, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS`
-in the Apache environment before it starts.
+The local API defaults to XAMPP MySQL at `127.0.0.1:3307`, database
+`crud-based-website`, user `root`, and an empty password. Override these using
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` if your setup differs.
 
-## GitHub Pages
+## Deploy on Vercel using the community PHP runtime
 
-GitHub Pages can publish the static `index.html`, but it cannot execute
-`api.php` or connect to MySQL. CRUD requests therefore will not save from the
-`github.io` URL. Use the XAMPP URL above, or host the PHP API and MySQL database
-on a server that supports them and configure the frontend to use that API.
+This project is configured for the `vercel-php@0.9.0` community runtime.
+The serverless API entrypoint is `api/index.php`, and `vercel.json` maps PHP
+files in `api/` to that runtime. The frontend calls `/api/index.php`.
+
+1. Push the project to GitHub and import the repository in Vercel. Keep the
+   project root set to this repository's root.
+2. Create or select a **remote MySQL database** that accepts connections from
+   Vercel Functions. The MySQL server running in XAMPP on your computer is not
+   reachable from Vercel.
+3. Create the `students` table in that hosted database. If the provider has
+   already selected a database for you, run the `CREATE TABLE` statement from
+   `database.sql` in that database; omit the `CREATE DATABASE` and `USE` lines
+   if the provider does not allow them.
+4. In Vercel project **Settings → Environment Variables**, set:
+   - `DB_HOST`: hosted MySQL hostname (not `localhost`)
+   - `DB_PORT`: hosted MySQL port, usually `3306`
+   - `DB_NAME`: hosted database name
+   - `DB_USER`: database username
+   - `DB_PASS`: database password
+   - `DB_SSL_CA`: optional CA certificate path if required by the provider
+5. Redeploy after adding the variables. Open the Vercel site and verify
+   `/api/index.php` returns JSON before testing table changes.
+
+Do not commit database credentials or put them in frontend JavaScript.
+`.env` files and Vercel's local project folder are ignored by Git.
+
+## Runtime status
+
+`vercel-php` is a community-maintained runtime, not an official Vercel runtime.
+Its repository was archived on October 29, 2026, so this Method 1 setup is
+best-effort and may stop building if Vercel changes custom runtime support.
+Vercel's current PHP deployment guidance recommends its container runtime for
+new projects.
+
+## Data and access warning
+
+The CRUD API currently has no login or access control. Anyone who can reach a
+public deployment can read, add, edit, or delete its student records. Use only
+dummy data online until authentication and authorization have been added.
 
 ## Features
 
-- Lists all 10 student fields from MySQL in a searchable, sortable,
-  paginated DataTable.
-- Adds, edits, and deletes records inline without reloading the page.
-- Uses PDO prepared statements, server-side validation, and JSON errors.
-- Responsive Bootstrap 5 layout; styling and libraries are included via CDN,
-  with no `styles.css` file.
+- Ten student data fields in one responsive table.
+- DataTables search, sorting, and pagination.
+- Inline create, edit, and delete with server-side validation.
+- PDO prepared statements for all database writes and lookups.
+- Bootstrap, jQuery, icons, and DataTables loaded from CDNs; no separate
+  `styles.css` file.

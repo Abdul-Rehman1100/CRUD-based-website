@@ -201,6 +201,7 @@
         status: ['Active', 'On Leave', 'Graduated']
       };
       const $feedback = $('#feedback');
+      const apiUrl = 'api/index.php';
 
       function escapeHtml(value) {
         return $('<span>').text(value == null ? '' : String(value)).html();
@@ -218,7 +219,7 @@
 
       function requestErrorMessage(xhr, fallback) {
         if (window.location.hostname.toLowerCase().endsWith('github.io')) {
-          return 'GitHub Pages only hosts static files; it cannot run api.php or connect to MySQL. For saving records, open this project through XAMPP at http://localhost/CRUD-based-website/, or deploy the PHP API and database to PHP/MySQL hosting.';
+          return 'GitHub Pages only hosts static files; it cannot run the PHP API or connect to MySQL. For saving records, open this project through XAMPP at http://localhost/CRUD-based-website/, or deploy the PHP API and database to PHP/MySQL hosting.';
         }
         return xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : fallback;
       }
@@ -277,7 +278,7 @@
 
       const table = $('#studentTable').DataTable({
         ajax: {
-          url: 'api.php',
+          url: apiUrl,
           dataSrc: 'data',
           error: function (xhr) {
             showMessage(requestErrorMessage(xhr, 'Unable to load student records. Check that Apache and MySQL are running.'), 'danger');
@@ -393,7 +394,7 @@
 
           const $button = $(this).prop('disabled', true);
           $.ajax({
-            url: 'api.php',
+            url: apiUrl,
             method: data._new ? 'POST' : 'PUT',
             contentType: 'application/json',
             dataType: 'json',
@@ -418,7 +419,7 @@
           clearMessage();
           const $button = $(this).prop('disabled', true);
           $.ajax({
-            url: 'api.php?id=' + encodeURIComponent(data.id),
+            url: apiUrl + '?id=' + encodeURIComponent(data.id),
             method: 'DELETE',
             dataType: 'json'
           }).done(function () {

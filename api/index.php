@@ -90,22 +90,39 @@ if (!in_array($method, ['GET', 'POST', 'PUT', 'DELETE'], true)) {
     respond(405, ['message' => 'This request method is not supported.']);
 }
 
-$host = getenv('DB_HOST') ?: '127.0.0.1';
-$port = getenv('DB_PORT') ?: '3307';
-$database = getenv('DB_NAME') ?: 'crud-based-website';
-$username = getenv('DB_USER') ?: 'root';
-$password = getenv('DB_PASS') ?: '';
+$isVercel = getenv('VERCEL') === '1';
+$host = getenv('DB_HOST');
+$port = getenv('DB_PORT') ?: ($isVercel ? '3306' : '3307');
+$database = getenv('DB_NAME');
+$username = getenv('DB_USER');
+$password = getenv('DB_PASS');
+
+if (!$isVercel) {
+    $host = $host ?: '127.0.0.1';
+    $database = $database ?: 'crud-based-website';
+    $username = $username ?: 'root';
+    $password = $password === false ? '' : $password;
+} elseif (!$host || !$database || !$username || $password === false || $password === '') {
+    error_log('Student CRUD is missing one or more required Vercel database environment variables.');
+    respond(500, ['message' => 'Database is not configured. Set DB_HOST, DB_NAME, DB_USER, and DB_PASS in the Vercel project settings.']);
+}
 
 try {
+    $pdoOptions = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ];
+    $sslCa = getenv('DB_SSL_CA');
+    if ($sslCa && defined('PDO::MYSQL_ATTR_SSL_CA')) {
+        $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+    }
+
     $pdo = new PDO(
         'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $database . ';charset=utf8mb4',
         $username,
         $password,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]
+        $pdoOptions
     );
 } catch (PDOException $exception) {
     error_log('Student CRUD database connection failed: ' . $exception->getMessage());

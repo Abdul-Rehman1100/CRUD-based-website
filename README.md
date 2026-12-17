@@ -1,8 +1,8 @@
 # Student Records Management System
 
 Bootstrap 5, jQuery DataTables, and a PHP/PDO API for managing student records.
-The application starts at `index.html`; the protected dashboard is
-`admin.html`.
+`index.html` is a public, read-only directory. `admin.html` is the admin login,
+and `dashboard.html` is the protected CRUD dashboard.
 
 ## Run locally with XAMPP
 
@@ -10,8 +10,10 @@ The application starts at `index.html`; the protected dashboard is
 2. Start Apache and MySQL in the XAMPP Control Panel.
 3. Ensure the `crud-based-website` database contains the `students` table.
    The existing local database can be used as-is.
-4. Open `http://localhost/CRUD-based-website/`.
-5. Sign in with the local credentials stored in `auth-config.local.php`.
+4. Open `http://localhost/CRUD-based-website/` to view the read-only directory.
+5. To sign in, open `http://localhost/CRUD-based-website/admin.html` and use
+   the local credentials stored in `auth-config.local.php`. Successful login
+   opens the protected `dashboard.html`.
 
 Local credentials and a signing secret are in the Git-ignored
 `auth-config.local.php`. Do not add that file to Git. The local API defaults to
@@ -23,7 +25,7 @@ an empty password. Override these using `DB_HOST`, `DB_PORT`, `DB_NAME`,
 
 This project is configured for `vercel-php@0.9.0`. The PHP functions are in
 `api/`, and `vercel.json` maps them to the community runtime. Vercel serves
-`index.html` as the login page; the frontend calls `/api/index.php` for CRUD.
+`index.html` as the public directory and `admin.html` as the admin login.
 
 1. Push the project to GitHub and import the repository in Vercel. Keep the
    project root set to this repository's root.
@@ -39,8 +41,9 @@ This project is configured for `vercel-php@0.9.0`. The PHP functions are in
    - `ADMIN_USER` and `ADMIN_PASS` for the administrator login.
    - `APP_AUTH_SECRET` to a new random value of at least 32 characters.
    - `DB_SSL_CA` if the database provider requires a CA certificate file.
-5. Redeploy after adding the variables. Open the Vercel site, sign in, and
-   verify `/api/index.php` returns JSON while authenticated.
+5. Redeploy after adding the variables. Open the Vercel site to view the public
+   directory, then open `/admin.html` to sign in. Successful login opens the
+   protected dashboard.
 
 Never commit database credentials or `auth-config.local.php`; never put admin
 credentials in frontend JavaScript. `.env` files, the local auth config, and
@@ -48,11 +51,14 @@ Vercel's local project folder are ignored by Git.
 
 ## Authentication
 
-The login is enforced by signed, expiring HttpOnly cookies and CSRF checks on
-write operations. The CRUD API rejects unauthenticated requests. The local
-configuration uses the credentials above; Vercel reads credentials from its
-Environment Variables. Deployments should use a unique admin password and a
-new random signing secret.
+The dashboard login is enforced by signed, expiring HttpOnly cookies and CSRF
+checks on write operations. The public directory and API read endpoint expose
+all student fields, but create, update, and delete requests require admin
+authentication. The local configuration uses the credentials above; Vercel
+reads credentials from its Environment Variables.
+
+The public directory displays student names, email addresses, phone numbers,
+and dates of birth. Only publish records you have permission to make public.
 
 ## Runtime status
 
@@ -64,9 +70,9 @@ new projects.
 
 ## Features
 
-- Ten student data fields in one responsive table.
+- Ten student data fields in a public, read-only responsive table.
 - DataTables search, sorting, and pagination.
-- Inline create, edit, and delete with server-side validation.
+- Admin-only inline create, edit, and delete with server-side validation.
 - PDO prepared statements for database queries and writes.
 - Bootstrap, jQuery, icons, and DataTables loaded from CDNs; no separate
   `styles.css` file.

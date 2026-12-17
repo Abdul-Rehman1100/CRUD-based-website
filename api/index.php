@@ -92,12 +92,12 @@ if (!in_array($method, ['GET', 'POST', 'PUT', 'DELETE'], true)) {
     respond(405, ['message' => 'This request method is not supported.']);
 }
 
-$authConfig = authConfiguration();
-$authSession = authCurrentSession($authConfig);
-if ($authSession === null) {
-    authRespond(401, ['message' => 'Please sign in to access student records.']);
-}
 if ($method !== 'GET') {
+    $authConfig = authConfiguration();
+    $authSession = authCurrentSession($authConfig);
+    if ($authSession === null) {
+        authRespond(401, ['message' => 'Please sign in to access student records.']);
+    }
     authRequireCsrf($authSession);
 }
 

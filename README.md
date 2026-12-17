@@ -8,7 +8,14 @@ A CRUD website built with **Bootstrap 5**, **jQuery DataTables**, **PHP** and **
 | `login.html` | Admin | Login page. |
 | `dashboard.html` | Admin only | Add, edit and delete rows inline in the table (full CRUD). |
 
-The student form has **10 fields**: Student ID, Full Name, Email, Phone, Date of Birth, Gender, Department, Semester, GPA, Enrollment Status.
+The student table has **10 fields** (Student ID, Full Name, Email, Phone, Date of Birth, Gender, Department, Semester, GPA, Enrollment Status) plus an optional **Student Photo** upload.
+
+## Admin Panel Login
+
+Open `/login.html` and sign in with:
+
+- **Username:** `admin`
+- **Password:** `youadmin`
 
 ## Project structure
 

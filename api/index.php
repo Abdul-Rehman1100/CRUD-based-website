@@ -4,6 +4,8 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
+require_once dirname(__DIR__) . '/lib/auth.php';
+
 function respond(int $status, array $body): void
 {
     http_response_code($status);
@@ -88,6 +90,15 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if (!in_array($method, ['GET', 'POST', 'PUT', 'DELETE'], true)) {
     header('Allow: GET, POST, PUT, DELETE');
     respond(405, ['message' => 'This request method is not supported.']);
+}
+
+$authConfig = authConfiguration();
+$authSession = authCurrentSession($authConfig);
+if ($authSession === null) {
+    authRespond(401, ['message' => 'Please sign in to access student records.']);
+}
+if ($method !== 'GET') {
+    authRequireCsrf($authSession);
 }
 
 $isVercel = getenv('VERCEL') === '1';

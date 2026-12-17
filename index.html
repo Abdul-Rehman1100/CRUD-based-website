@@ -3,10 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Student Records Management System</title>
+  <title>Admin Login | Student Records</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="https://cdn.datatables.net/2.3.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
   <style>
     :root {
       --tea-green: #ccd5aeff;
@@ -15,421 +14,121 @@
       --papaya-whip: #faedcdff;
       --light-bronze: #d4a373ff;
       --ink-dark: #2c241b;
-      --ink-muted: #5c5346;
     }
 
-    body.theme-body {
+    body {
       background-color: var(--cornsilk);
       color: var(--ink-dark);
     }
 
-    .theme-navbar {
+    .login-navbar {
       background-color: var(--papaya-whip);
       border-bottom: 1px solid var(--light-bronze);
     }
 
-    .theme-brand-icon {
+    .brand-icon {
       background-color: var(--light-bronze);
       color: var(--ink-dark);
     }
 
-    .theme-card {
-      background-color: #fff;
+    .login-card {
       border: 1px solid var(--tea-green);
     }
 
-    .theme-primary-button {
+    .btn-login {
       background-color: var(--light-bronze);
       border-color: var(--light-bronze);
       color: var(--ink-dark);
     }
 
-    .theme-primary-button:hover,
-    .theme-primary-button:focus {
+    .btn-login:hover,
+    .btn-login:focus {
       background-color: #c4905e;
       border-color: #c4905e;
       color: var(--ink-dark);
     }
 
-    #studentTable {
-      --bs-table-bg: #fff;
-      --bs-table-color: var(--ink-dark);
-      --bs-table-striped-bg: var(--cornsilk);
-      --bs-table-hover-bg: var(--papaya-whip);
-    }
-
-    .theme-table-head {
-      --bs-table-bg: var(--tea-green);
-      --bs-table-color: var(--ink-dark);
-      --bs-table-border-color: var(--light-bronze);
-    }
-
-    .theme-row-editing > * {
-      --bs-table-bg-type: var(--beige);
-      --bs-table-bg-state: var(--beige);
-    }
-
-    .input-group-text {
-      background-color: var(--papaya-whip);
-      border-color: var(--tea-green);
-      color: var(--ink-dark);
-    }
-
-    .form-control:focus,
-    .form-select:focus {
+    .form-control:focus {
       border-color: var(--light-bronze);
       box-shadow: 0 0 0 0.2rem rgba(212, 163, 115, 0.35);
     }
-
-    .pagination .page-link {
-      border-color: var(--tea-green);
-      color: var(--ink-dark);
-    }
-
-    .pagination .page-item.active .page-link {
-      background-color: var(--light-bronze);
-      border-color: var(--light-bronze);
-      color: var(--ink-dark);
-    }
-
-    .badge-active,
-    .badge-gpa-high {
-      background-color: var(--tea-green);
-      color: var(--ink-dark);
-    }
-
-    .badge-leave,
-    .badge-gpa-low {
-      background-color: var(--papaya-whip);
-      color: var(--ink-dark);
-    }
-
-    .badge-graduated,
-    .badge-gpa-mid {
-      background-color: var(--beige);
-      color: var(--ink-dark);
-    }
   </style>
 </head>
-<body class="theme-body min-vh-100 d-flex flex-column">
-  <header class="theme-navbar shadow-sm">
+<body class="min-vh-100 d-flex flex-column">
+  <header class="login-navbar shadow-sm">
     <nav class="navbar py-3">
-      <div class="container-fluid px-4">
+      <div class="container">
         <div class="d-flex align-items-center gap-3">
-          <span class="theme-brand-icon d-inline-flex align-items-center justify-content-center rounded-3 p-2">
+          <span class="brand-icon d-inline-flex align-items-center justify-content-center rounded-3 p-2">
             <i class="bi bi-mortarboard-fill fs-4" aria-hidden="true"></i>
           </span>
           <div>
             <h1 class="h5 mb-0 fw-bold">Student Records Management System</h1>
-            <p class="mb-0 small text-secondary">Academic Directory &amp; CRUD Portal</p>
+            <p class="mb-0 small text-secondary">Administrator sign in</p>
           </div>
         </div>
       </div>
     </nav>
   </header>
 
-  <main class="container-fluid px-4 py-4 flex-grow-1">
-    <section class="card theme-card shadow-sm rounded-3" aria-label="Student records">
-      <div class="card-body p-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
-          <div>
-            <h2 class="h5 mb-1">Student Directory</h2>
-            <p class="small text-secondary mb-0">Manage academic records with inline editing.</p>
+  <main class="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
+    <section class="card login-card shadow-sm rounded-3 w-100" style="max-width: 430px" aria-labelledby="loginTitle">
+      <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="brand-icon d-inline-flex align-items-center justify-content-center rounded-circle p-3 mb-3">
+            <i class="bi bi-shield-lock-fill fs-3" aria-hidden="true"></i>
           </div>
-          <button id="addNewStudentBtn" type="button" class="btn theme-primary-button btn-sm fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2">
-            <i class="bi bi-plus-lg" aria-hidden="true"></i>
-            <span>Add New Student</span>
+          <h2 id="loginTitle" class="h4 fw-bold">Admin Login</h2>
+          <p class="text-secondary mb-0">Sign in to manage student records.</p>
+        </div>
+
+        <div id="loginError" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
+        <form id="loginForm">
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input id="username" name="username" class="form-control" type="text" autocomplete="username" required autofocus>
+          </div>
+          <div class="mb-4">
+            <label for="password" class="form-label">Password</label>
+            <input id="password" name="password" class="form-control" type="password" autocomplete="current-password" required>
+          </div>
+          <button id="loginButton" class="btn btn-login w-100 fw-semibold py-2" type="submit">
+            <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Sign in
           </button>
-        </div>
-
-        <div id="feedback" class="alert d-none" role="alert" aria-live="polite"></div>
-
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
-          <div class="d-flex align-items-center gap-2 text-secondary small">
-            <label for="entriesSelect" class="mb-0">Show</label>
-            <select id="entriesSelect" class="form-select form-select-sm w-auto" aria-label="Entries per page">
-              <option value="5" selected>5</option>
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-            </select>
-            <span>entries</span>
-          </div>
-          <div class="d-flex align-items-center gap-2">
-            <label for="tableSearch" class="text-secondary small mb-0">Search:</label>
-            <div class="input-group input-group-sm">
-              <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-              <input id="tableSearch" type="search" class="form-control" placeholder="Filter records..." aria-label="Search student records">
-            </div>
-          </div>
-        </div>
-
-        <div class="table-responsive border rounded-2">
-          <table id="studentTable" class="table table-hover table-striped align-middle mb-0 w-100">
-            <thead class="theme-table-head">
-              <tr class="text-nowrap small text-uppercase">
-                <th scope="col">Student ID</th>
-                <th scope="col">Full Name</th>
-                <th scope="col">Email Address</th>
-                <th scope="col">Phone Number</th>
-                <th scope="col">Date of Birth</th>
-                <th scope="col">Gender</th>
-                <th scope="col">Department</th>
-                <th scope="col">Semester</th>
-                <th scope="col">GPA</th>
-                <th scope="col">Enrollment Status</th>
-                <th scope="col" class="text-end">Actions</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
+        </form>
       </div>
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
-  <script src="https://cdn.datatables.net/2.3.4/js/dataTables.bootstrap5.min.js"></script>
   <script>
     $(function () {
-      const choices = {
-        gender: ['Female', 'Male', 'Non-binary'],
-        department: ['Computer Science', 'Business', 'Engineering', 'Mathematics', 'Biology'],
-        semester: ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'],
-        status: ['Active', 'On Leave', 'Graduated']
-      };
-      const $feedback = $('#feedback');
-      const apiUrl = 'api/index.php';
-
-      function escapeHtml(value) {
-        return $('<span>').text(value == null ? '' : String(value)).html();
-      }
-
-      function showMessage(message, type) {
-        $feedback.removeClass('d-none alert-danger alert-success alert-warning')
-          .addClass('alert-' + type)
-          .text(message);
-      }
-
-      function clearMessage() {
-        $feedback.addClass('d-none').text('');
-      }
-
-      function requestErrorMessage(xhr, fallback) {
-        if (window.location.hostname.toLowerCase().endsWith('github.io')) {
-          return 'GitHub Pages only hosts static files; it cannot run the PHP API or connect to MySQL. For saving records, open this project through XAMPP at http://localhost/CRUD-based-website/, or deploy the PHP API and database to PHP/MySQL hosting.';
-        }
-        return xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : fallback;
-      }
-
-      function textInput(name, value, type, extra) {
-        return '<input class="form-control form-control-sm" name="' + name + '" type="' + type +
-          '" value="' + escapeHtml(value) + '" ' + extra + '>';
-      }
-
-      function selectInput(name, value) {
-        const values = choices[name].slice();
-        if (value && values.indexOf(value) === -1) values.unshift(value);
-        const options = ['<option value="">Select...</option>'].concat(values.map(function (item) {
-          return '<option value="' + escapeHtml(item) + '"' +
-            (item === value ? ' selected' : '') + '>' + escapeHtml(item) + '</option>';
-        }));
-        return '<select class="form-select form-select-sm" name="' + name + '" required>' + options.join('') + '</select>';
-      }
-
-      function renderField(name, value, row, type, inputType, extra) {
-        if (type !== 'display') return value;
-        if (row._editing) {
-          if (choices[name]) return selectInput(name, value);
-          return textInput(name, value, inputType || 'text', extra || '');
-        }
-        return escapeHtml(value);
-      }
-
-      function statusBadge(status) {
-        const classes = {
-          'Active': 'badge-active',
-          'On Leave': 'badge-leave',
-          'Graduated': 'badge-graduated'
-        };
-        return '<span class="badge rounded-pill ' + (classes[status] || 'badge-graduated') +
-          '">' + escapeHtml(status) + '</span>';
-      }
-
-      function gpaBadge(gpa) {
-        const score = Number(gpa);
-        const badgeClass = score >= 3.8 ? 'badge-gpa-high' :
-          (score >= 3.5 ? 'badge-gpa-mid' : 'badge-gpa-low');
-        return '<span class="badge ' + badgeClass + '">' + escapeHtml(gpa) + '</span>';
-      }
-
-      function actionButtons(row) {
-        if (row._editing) {
-          return '<div class="d-inline-flex gap-1">' +
-            '<button type="button" class="btn btn-success btn-sm save-btn">Save</button>' +
-            '<button type="button" class="btn btn-secondary btn-sm cancel-btn">Cancel</button></div>';
-        }
-        return '<div class="d-inline-flex gap-1">' +
-          '<button type="button" class="btn btn-outline-primary btn-sm edit-btn"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit</button>' +
-          '<button type="button" class="btn btn-outline-danger btn-sm delete-btn"><i class="bi bi-trash" aria-hidden="true"></i> Delete</button></div>';
-      }
-
-      const table = $('#studentTable').DataTable({
-        ajax: {
-          url: apiUrl,
-          dataSrc: 'data',
-          error: function (xhr) {
-            showMessage(requestErrorMessage(xhr, 'Unable to load student records. Check that Apache and MySQL are running.'), 'danger');
-          }
-        },
-        columns: [
-          { data: 'student_id', render: function (value, type, row) { return renderField('student_id', value, row, type, 'text', 'required maxlength="20"'); } },
-          { data: 'full_name', render: function (value, type, row) { return renderField('full_name', value, row, type, 'text', 'required maxlength="100"'); } },
-          { data: 'email', render: function (value, type, row) { return renderField('email', value, row, type, 'email', 'required maxlength="100"'); } },
-          { data: 'phone', render: function (value, type, row) { return renderField('phone', value, row, type, 'tel', 'required maxlength="20"'); } },
-          { data: 'dob', render: function (value, type, row) { return renderField('dob', value, row, type, 'date', 'required'); } },
-          { data: 'gender', render: function (value, type, row) { return renderField('gender', value, row, type); } },
-          { data: 'department', render: function (value, type, row) { return renderField('department', value, row, type); } },
-          { data: 'semester', render: function (value, type, row) { return renderField('semester', value, row, type); } },
-          { data: 'gpa', render: function (value, type, row) {
-            if (type !== 'display') return value;
-            return row._editing
-              ? textInput('gpa', value, 'number', 'required min="0" max="4" step="0.01"')
-              : gpaBadge(value);
-          } },
-          { data: 'status', render: function (value, type, row) {
-            return type !== 'display' ? value : (row._editing ? selectInput('status', value) : statusBadge(value));
-          } },
-          { data: null, orderable: false, searchable: false, className: 'text-end text-nowrap', render: function (_value, type, row) {
-            return type === 'display' ? actionButtons(row) : '';
-          } }
-        ],
-        order: [],
-        pageLength: 5,
-        lengthChange: false,
-        autoWidth: false,
-        dom: 'rt<"d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mt-3 pt-3 border-top"ip>',
-        language: { emptyTable: 'No student records found.', zeroRecords: 'No matching student records found.' },
-        drawCallback: function () {
-          const api = this.api();
-          $('#entriesSelect').val(String(api.page.len()));
-          api.rows({ page: 'current' }).every(function () {
-            const row = this.data();
-            $(this.node()).toggleClass('theme-row-editing', Boolean(row && row._editing));
-          });
-        }
+      $.ajax({ url: 'api/session.php', dataType: 'json' }).done(function (session) {
+        if (session.authenticated) window.location.replace('admin.html');
       });
 
-      $('#entriesSelect').on('change', function () {
-        table.page.len(Number(this.value)).draw();
-      });
-
-      $('#tableSearch').on('input', function () {
-        table.search(this.value).draw();
-      });
-
-      function hasEditingRow() {
-        return table.rows().data().toArray().some(function (row) { return row._editing; });
-      }
-
-      $('#addNewStudentBtn').on('click', function () {
-        if (hasEditingRow()) {
-          showMessage('Save or cancel the current row before adding another student.', 'warning');
-          return;
-        }
-        clearMessage();
-        const existingRows = table.rows().data().toArray();
-        const draft = {
-          id: null, student_id: '', full_name: '', email: '', phone: '', dob: '',
-          gender: '', department: '', semester: '', gpa: '', status: '',
-          _editing: true, _new: true
-        };
-        table.clear().rows.add([draft].concat(existingRows)).draw();
-        table.page('first').draw('page');
-        $('#studentTable tbody tr').first().find('[name="student_id"]').trigger('focus');
-      });
-
-      $('#studentTable tbody').on('click', '.edit-btn, .cancel-btn, .save-btn, .delete-btn', function () {
-        const $row = $(this).closest('tr');
-        const row = table.row($row);
-        const data = row.data();
-        if (!data) return;
-
-        if ($(this).hasClass('edit-btn')) {
-          if (hasEditingRow()) {
-            showMessage('Save or cancel the current row before editing another student.', 'warning');
-            return;
-          }
-          clearMessage();
-          data._original = Object.assign({}, data);
-          data._editing = true;
-          row.data(data).invalidate().draw(false);
-          return;
-        }
-
-        if ($(this).hasClass('cancel-btn')) {
-          clearMessage();
-          if (data._new) {
-            row.remove().draw(false);
-          } else {
-            const original = data._original;
-            row.data(original).invalidate().draw(false);
-          }
-          return;
-        }
-
-        if ($(this).hasClass('save-btn')) {
-          clearMessage();
-          const invalid = $row.find('input, select').filter(function () { return !this.checkValidity(); }).first();
-          if (invalid.length) {
-            invalid[0].reportValidity();
-            return;
-          }
-          const payload = {};
-          $row.find('[name]').each(function () { payload[this.name] = this.value.trim(); });
-          payload.gpa = Number(payload.gpa).toFixed(2);
-          if (!data._new) payload.id = data.id;
-
-          const $button = $(this).prop('disabled', true);
-          $.ajax({
-            url: apiUrl,
-            method: data._new ? 'POST' : 'PUT',
-            contentType: 'application/json',
-            dataType: 'json',
-            data: JSON.stringify(payload)
-          }).done(function (response) {
-            if (data._new) {
-              row.remove();
-              table.row.add(response.data).draw(false);
-            } else {
-              row.data(response.data).invalidate().draw(false);
-            }
-            clearMessage();
-          }).fail(function (xhr) {
-            showMessage(requestErrorMessage(xhr, 'The student could not be saved. Please try again.'), 'danger');
-            $button.prop('disabled', false);
-          });
-          return;
-        }
-
-        if ($(this).hasClass('delete-btn')) {
-          if (!window.confirm('Delete this student record? This cannot be undone.')) return;
-          clearMessage();
-          const $button = $(this).prop('disabled', true);
-          $.ajax({
-            url: apiUrl + '?id=' + encodeURIComponent(data.id),
-            method: 'DELETE',
-            dataType: 'json'
-          }).done(function () {
-            row.remove().draw(false);
-            clearMessage();
-          }).fail(function (xhr) {
-            showMessage(requestErrorMessage(xhr, 'The student could not be deleted. Please try again.'), 'danger');
-            $button.prop('disabled', false);
-          });
-        }
+      $('#loginForm').on('submit', function (event) {
+        event.preventDefault();
+        const $button = $('#loginButton').prop('disabled', true);
+        $('#loginError').addClass('d-none').text('');
+        $.ajax({
+          url: 'api/login.php',
+          method: 'POST',
+          contentType: 'application/json',
+          dataType: 'json',
+          data: JSON.stringify({
+            username: $('#username').val(),
+            password: $('#password').val()
+          })
+        }).done(function () {
+          window.location.assign('admin.html');
+        }).fail(function (xhr) {
+          const message = xhr.responseJSON && xhr.responseJSON.message
+            ? xhr.responseJSON.message
+            : 'Could not sign in. Make sure the PHP server is running.';
+          $('#loginError').removeClass('d-none').text(message);
+          $button.prop('disabled', false);
+        });
       });
     });
   </script>

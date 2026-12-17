@@ -1,20 +1,18 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/lib/helpers.php';
 require_once dirname(__DIR__) . '/lib/auth.php';
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
-    header('Allow: GET');
-    authRespond(405, ['message' => 'This request method is not supported.']);
-}
+allowMethods(['GET']);
+$session = authSession(authConfig());
 
-$config = authConfiguration();
-$session = authCurrentSession($config);
 if ($session === null) {
-    authRespond(200, ['authenticated' => false]);
+    respond(200, ['authenticated' => false]);
 }
 
-authRespond(200, [
+respond(200, [
     'authenticated' => true,
+    'username' => $session['username'],
     'csrf_token' => $session['csrf'],
 ]);

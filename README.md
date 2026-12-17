@@ -1,83 +1,116 @@
 # Student Records Management System
 
-Bootstrap 5, jQuery DataTables, and a PHP/PDO API for managing student records.
-`index.html` is a public, read-only directory. `admin.html` is the admin login,
-and `dashboard.html` is the protected CRUD dashboard.
+A CRUD website built with **Bootstrap 5**, **jQuery DataTables**, **PHP** and **Neon PostgreSQL**, hosted on **Vercel**.
 
-## Run locally with XAMPP
+| Page | Who | What it does |
+|------|-----|--------------|
+| `index.html` | Everyone | Public preview – read-only table of all student records (search, sort, pagination). |
+| `login.html` | Admin | Login page. |
+| `dashboard.html` | Admin only | Add, edit and delete rows inline in the table (full CRUD). |
 
-1. Keep the project in `C:\xampp\htdocs\CRUD-based-website`.
-2. Start Apache and MySQL in the XAMPP Control Panel.
-3. Ensure the `crud-based-website` database contains the `students` table.
-   The existing local database can be used as-is.
-4. Open `http://localhost/CRUD-based-website/` to view the read-only directory.
-5. To sign in, open `http://localhost/CRUD-based-website/admin.html` and use
-   the local credentials stored in `auth-config.local.php`. Successful login
-   opens the protected `dashboard.html`.
+The student form has **10 fields**: Student ID, Full Name, Email, Phone, Date of Birth, Gender, Department, Semester, GPA, Enrollment Status.
 
-Local credentials and a signing secret are in the Git-ignored
-`auth-config.local.php`. Do not add that file to Git. The local API defaults to
-XAMPP MySQL at `127.0.0.1:3307`, database `crud-based-website`, user `root`, and
-an empty password. Override these using `DB_HOST`, `DB_PORT`, `DB_NAME`,
-`DB_USER`, and `DB_PASS` if your setup differs.
+## Project structure
 
-## Deploy on Vercel with Neon PostgreSQL
+```
+CRUD-based-website/
+├── index.html        Public preview (read-only)
+├── login.html        Admin login
+├── dashboard.html    Admin CRUD dashboard
+├── api/
+│   ├── students.php  GET (public) / POST / PUT / DELETE (admin)
+│   ├── login.php     POST – checks ADMIN_USER / ADMIN_PASS, sets signed cookie
+│   ├── logout.php    POST – clears cookie
+│   └── session.php   GET – is the admin signed in? returns CSRF token
+├── lib/
+│   ├── helpers.php   env vars, JSON responses
+│   ├── auth.php      signed-cookie login + CSRF protection
+│   └── db.php        PDO connection to Neon (pdo_pgsql) + auto-creates table
+├── database.sql      Neon/PostgreSQL schema + sample data
+├── vercel.json       Runs api/*.php with the vercel-php runtime
+└── .env.example      Environment variables template
+```
 
-This project is configured for `vercel-php@0.9.0`. The PHP functions are in
-`api/`, and `vercel.json` maps them to the community runtime. Vercel serves
-`index.html` as the public directory and `admin.html` as the admin login.
+No `styles.css` – all styling uses Bootstrap / DataTables from CDNs plus a small `<style>` block per page.
 
-1. Push the project to GitHub and import the repository in Vercel. Keep the
-   project root set to this repository's root.
-2. Connect the project to Neon from Vercel's Marketplace. Neon supplies
-   `DATABASE_URL`; the API uses this PostgreSQL URL on Vercel. It requires the
-   PHP PDO PostgreSQL driver (`pdo_pgsql`) in the deployed runtime.
-3. In the Neon SQL Editor, select the connected database and run the contents
-   of `database.postgres.sql` to create the `students` table. This creates an
-   empty table; existing XAMPP/MySQL records are not copied automatically.
-4. In Vercel project **Settings → Environment Variables**, confirm
-   `DATABASE_URL` is available for the deployment environments. Also set:
-   - `ADMIN_USER` and `ADMIN_PASS` for the administrator login.
-   - `APP_AUTH_SECRET` to a new random value of at least 32 characters.
-5. Redeploy after adding or changing variables. Open the Vercel site to view
-   the public directory, then open `/admin.html` to sign in. Successful login
-   opens the protected dashboard.
+## Environment variables
 
-Never commit database credentials or `auth-config.local.php`; never put admin
-credentials in frontend JavaScript. `.env` files, the local auth config, and
-Vercel's local project folder are ignored by Git.
+| Name | Example | Notes |
+|------|---------|-------|
+| `DATABASE_URL` | `postgresql://...neon.tech/neondb?sslmode=require` | Added automatically when Neon is connected in Vercel. |
+| `ADMIN_USER` | `admin` | Dashboard username. |
+| `ADMIN_PASS` | a strong password | Dashboard password. |
+| `APP_AUTH_SECRET` | 32+ random characters | Signs the login cookie. |
 
-## Database options
+---
 
-Vercel uses Neon PostgreSQL through `DATABASE_URL`. Local XAMPP development
-continues to use the MySQL schema in `database.sql` by default, so local
-records are not changed by deploying the Neon schema. To transfer local
-records, export and import them separately after the PostgreSQL table exists.
+## Deploy on Vercel + Neon (step by step)
 
-## Authentication
+### 1. Push the code to GitHub
+```bash
+git add -A
+git commit -m "PHP + Neon version"
+git push origin main
+```
 
-The dashboard login is enforced by signed, expiring HttpOnly cookies and CSRF
-checks on write operations. The public directory and API read endpoint expose
-all student fields, but create, update, and delete requests require admin
-authentication. The local configuration uses the credentials above; Vercel
-reads credentials from its Environment Variables.
+### 2. Import the project in Vercel
+1. Go to <https://vercel.com> → sign in with GitHub.
+2. **Add New… → Project** → select the `CRUD-based-website` repository → **Import**.
+3. **Framework Preset:** `Other`. **Root Directory:** `./`. Leave Build/Output settings empty.
+4. Click **Deploy** (the first deploy may show a database error – that is expected until Neon is connected).
 
-The public directory displays student names, email addresses, phone numbers,
-and dates of birth. Only publish records you have permission to make public.
+### 3. Create and connect the Neon database
+1. In the Vercel project, open the **Storage** tab → **Create Database** (or **Connect Database**).
+2. Choose **Neon** (Serverless Postgres) → **Continue**.
+3. Pick a region close to your Vercel functions (e.g. `US East / Washington D.C.` = `iad1`), plan **Free**, give it a name → **Create**.
+4. On the connect screen, keep all environments (**Production, Preview, Development**) checked and **Connect**.
+5. Check **Settings → Environment Variables**: you should now see `DATABASE_URL` (plus other `PG*`/`POSTGRES_*` variables).
 
-## Runtime status
+### 4. Create the table (and sample data)
+1. In the Vercel **Storage** tab click your Neon database → **Open in Neon Console**.
+2. Go to **SQL Editor**, paste the contents of `database.sql`, click **Run**.
+   *(Optional – the API also creates the `students` table automatically on first request, but this adds 5 sample rows.)*
 
-`vercel-php` is a community-maintained runtime, not an official Vercel runtime.
-Its repository was archived on October 29, 2026, so this Method 1 setup is
-best-effort and may stop building if Vercel changes custom runtime support.
-Vercel's current PHP deployment guidance recommends its container runtime for
-new projects.
+### 5. Add the admin login variables
+**Settings → Environment Variables → Add** (for Production, Preview and Development):
 
-## Features
+- `ADMIN_USER` = your admin username
+- `ADMIN_PASS` = your admin password
+- `APP_AUTH_SECRET` = long random string. Generate one in PowerShell:
+  ```powershell
+  -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 48 | % {[char]$_})
+  ```
 
-- Ten student data fields in a public, read-only responsive table.
-- DataTables search, sorting, and pagination.
-- Admin-only inline create, edit, and delete with server-side validation.
-- PDO prepared statements for database queries and writes.
-- Bootstrap, jQuery, icons, and DataTables loaded from CDNs; no separate
-  `styles.css` file.
+### 6. Redeploy
+**Deployments** tab → **⋯** on the latest deployment → **Redeploy** (environment variables only apply to new deployments).
+
+### 7. Test
+- `https://<your-project>.vercel.app/` → public preview shows the records.
+- `https://<your-project>.vercel.app/login.html` → sign in → dashboard.
+- Add a row, edit it, delete it → refresh the public page to see changes.
+
+### Troubleshooting
+| Message | Fix |
+|---------|-----|
+| *Database is not configured…* | Neon isn't connected / `DATABASE_URL` missing → step 3, then redeploy. |
+| *Admin login is not configured…* | Add `ADMIN_USER`, `ADMIN_PASS`, `APP_AUTH_SECRET` (32+ chars) → redeploy. |
+| *Could not connect to the Neon database* | Wrong `DATABASE_URL`, or the Neon project was deleted/suspended. |
+| Build error mentioning `vercel-php` | Settings → General → **Node.js Version**: select `22.x` and redeploy. |
+| Functions logs | Vercel project → **Logs** tab shows PHP `error_log` output. |
+
+---
+
+## Run locally (optional, XAMPP)
+
+1. Copy the folder to `C:\xampp\htdocs\CRUD-based-website`.
+2. In `C:\xampp\php\php.ini` enable `extension=pdo_pgsql` (remove the `;`) and restart Apache.
+3. Copy `.env.example` to `.env` and fill in your Neon `DATABASE_URL` (Neon Console → **Connect**) and admin values.
+4. Open `http://localhost/CRUD-based-website/`.
+
+Or without Apache: `php -S localhost:8000` in the project folder, then open `http://localhost:8000/`.
+
+## Security notes
+- Write operations (POST/PUT/DELETE) require a valid signed, HttpOnly, SameSite=Strict cookie **and** a CSRF token.
+- All SQL uses PDO prepared statements; all output is HTML-escaped.
+- Credentials live only in environment variables – never in the frontend or in Git.
+- `vercel-php` is a community runtime (Vercel has no official PHP runtime); it bundles `pdo_pgsql` used to reach Neon.

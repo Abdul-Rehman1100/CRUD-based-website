@@ -9,87 +9,31 @@
   <link href="https://cdn.datatables.net/2.3.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
   <style>
     :root {
-      --tea-green: #ccd5aeff;
-      --beige: #e9edc9ff;
-      --cornsilk: #fefae0ff;
-      --papaya-whip: #faedcdff;
-      --light-bronze: #d4a373ff;
+      --tea-green: #ccd5ae;
+      --beige: #e9edc9;
+      --cornsilk: #fefae0;
+      --papaya-whip: #faedcd;
+      --light-bronze: #d4a373;
       --ink-dark: #2c241b;
     }
-
-    body {
-      background-color: var(--cornsilk);
-      color: var(--ink-dark);
-    }
-
-    .theme-navbar {
-      background-color: var(--papaya-whip);
-      border-bottom: 1px solid var(--light-bronze);
-    }
-
-    .theme-brand-icon {
-      background-color: var(--light-bronze);
-      color: var(--ink-dark);
-    }
-
-    .theme-card {
-      background-color: #fff;
-      border: 1px solid var(--tea-green);
-    }
-
+    body { background-color: var(--cornsilk); color: var(--ink-dark); }
+    .theme-navbar { background-color: var(--papaya-whip); border-bottom: 1px solid var(--light-bronze); }
+    .theme-brand-icon { background-color: var(--light-bronze); color: var(--ink-dark); }
+    .theme-card { background-color: #fff; border: 1px solid var(--tea-green); }
     #studentTable {
       --bs-table-bg: #fff;
       --bs-table-color: var(--ink-dark);
       --bs-table-striped-bg: var(--cornsilk);
       --bs-table-hover-bg: var(--papaya-whip);
     }
-
-    .theme-table-head {
-      --bs-table-bg: var(--tea-green);
-      --bs-table-color: var(--ink-dark);
-      --bs-table-border-color: var(--light-bronze);
-    }
-
-    .input-group-text {
-      background-color: var(--papaya-whip);
-      border-color: var(--tea-green);
-      color: var(--ink-dark);
-    }
-
-    .form-control:focus,
-    .form-select:focus {
-      border-color: var(--light-bronze);
-      box-shadow: 0 0 0 0.2rem rgba(212, 163, 115, 0.35);
-    }
-
-    .pagination .page-link {
-      border-color: var(--tea-green);
-      color: var(--ink-dark);
-    }
-
-    .pagination .page-item.active .page-link {
-      background-color: var(--light-bronze);
-      border-color: var(--light-bronze);
-      color: var(--ink-dark);
-    }
-
-    .badge-active,
-    .badge-gpa-high {
-      background-color: var(--tea-green);
-      color: var(--ink-dark);
-    }
-
-    .badge-leave,
-    .badge-gpa-low {
-      background-color: var(--papaya-whip);
-      color: var(--ink-dark);
-    }
-
-    .badge-graduated,
-    .badge-gpa-mid {
-      background-color: var(--beige);
-      color: var(--ink-dark);
-    }
+    .theme-table-head { --bs-table-bg: var(--tea-green); --bs-table-color: var(--ink-dark); --bs-table-border-color: var(--light-bronze); }
+    .input-group-text { background-color: var(--papaya-whip); border-color: var(--tea-green); color: var(--ink-dark); }
+    .form-control:focus, .form-select:focus { border-color: var(--light-bronze); box-shadow: 0 0 0 0.2rem rgba(212, 163, 115, 0.35); }
+    .pagination .page-link { border-color: var(--tea-green); color: var(--ink-dark); }
+    .pagination .page-item.active .page-link { background-color: var(--light-bronze); border-color: var(--light-bronze); color: var(--ink-dark); }
+    .badge-active, .badge-gpa-high { background-color: var(--tea-green); color: var(--ink-dark); }
+    .badge-leave, .badge-gpa-low { background-color: var(--papaya-whip); color: var(--ink-dark); }
+    .badge-graduated, .badge-gpa-mid { background-color: var(--beige); color: var(--ink-dark); }
   </style>
 </head>
 <body class="min-vh-100 d-flex flex-column">
@@ -102,10 +46,10 @@
           </span>
           <div>
             <h1 class="h5 mb-0 fw-bold">Student Records Management System</h1>
-            <p class="mb-0 small text-secondary">Academic Directory</p>
+            <p class="mb-0 small text-secondary">Public Student Directory</p>
           </div>
         </div>
-        <a class="btn btn-outline-dark btn-sm" href="admin.html">
+        <a class="btn btn-outline-dark btn-sm" href="login.html">
           <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Admin login
         </a>
       </div>
@@ -118,20 +62,22 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
           <div>
             <h2 class="h5 mb-1">Student Directory</h2>
-            <p class="small text-secondary mb-0">Browse student records. This directory is read-only.</p>
+            <p class="small text-secondary mb-0">All student records saved by the admin. This page is read-only.</p>
           </div>
-          <span class="badge rounded-pill badge-graduated px-3 py-2">
-            <i class="bi bi-eye me-1" aria-hidden="true"></i>Read only
-          </span>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill badge-active px-3 py-2"><i class="bi bi-people me-1"></i><span id="recordCount">0</span> records</span>
+            <span class="badge rounded-pill badge-graduated px-3 py-2"><i class="bi bi-eye me-1"></i>Read only</span>
+          </div>
         </div>
 
         <div id="directoryError" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
+
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
           <div class="d-flex align-items-center gap-2 text-secondary small">
             <label for="entriesSelect" class="mb-0">Show</label>
             <select id="entriesSelect" class="form-select form-select-sm w-auto" aria-label="Entries per page">
-              <option value="5" selected>5</option>
-              <option value="10">10</option>
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
               <option value="25">25</option>
               <option value="50">50</option>
             </select>
@@ -169,7 +115,12 @@
     </section>
   </main>
 
+  <footer class="text-center small text-secondary pb-4">
+    Student Records Management System &middot; Bootstrap 5 &middot; jQuery DataTables &middot; PHP &middot; Neon PostgreSQL
+  </footer>
+
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
   <script src="https://cdn.datatables.net/2.3.4/js/dataTables.bootstrap5.min.js"></script>
   <script>
@@ -181,10 +132,8 @@
       function textColumn(field, className) {
         return {
           data: field,
-          className: className || '',
-          render: function (value, type) {
-            return type === 'display' ? escapeHtml(value) : value;
-          }
+          className: className || 'text-nowrap',
+          render: function (value, type) { return type === 'display' ? escapeHtml(value) : value; }
         };
       }
 
@@ -200,53 +149,43 @@
 
       const table = $('#studentTable').DataTable({
         ajax: {
-          url: 'api/index.php',
+          url: 'api/students.php',
           dataSrc: 'data',
           error: function (xhr) {
-            const message = xhr.responseJSON && xhr.responseJSON.message
+            $('#directoryError').removeClass('d-none').text(xhr.responseJSON && xhr.responseJSON.message
               ? xhr.responseJSON.message
-              : 'Unable to load records. Make sure the PHP server and database are running.';
-            $('#directoryError').removeClass('d-none').text(message);
+              : 'Unable to load student records right now. Please try again later.');
           }
         },
         columns: [
           textColumn('student_id', 'fw-semibold text-nowrap'),
           textColumn('full_name', 'fw-medium text-nowrap'),
-          textColumn('email', 'text-nowrap'),
-          textColumn('phone', 'text-nowrap'),
-          textColumn('dob', 'text-nowrap'),
-          textColumn('gender', 'text-nowrap'),
-          textColumn('department', 'text-nowrap'),
-          textColumn('semester', 'text-nowrap'),
+          textColumn('email'),
+          textColumn('phone'),
+          textColumn('dob'),
+          textColumn('gender'),
+          textColumn('department'),
+          textColumn('semester'),
           badgeColumn('gpa', function (value) {
             const score = Number(value);
-            return score >= 3.8 ? 'badge-gpa-high' : (score >= 3.5 ? 'badge-gpa-mid' : 'badge-gpa-low');
+            return score >= 3.5 ? 'badge-gpa-high' : (score >= 2.5 ? 'badge-gpa-mid' : 'badge-gpa-low');
           }),
           badgeColumn('status', function (value) {
             return value === 'Active' ? 'badge-active' : (value === 'On Leave' ? 'badge-leave' : 'badge-graduated');
           })
         ],
         order: [],
-        pageLength: 5,
-        lengthChange: false,
+        pageLength: 10,
         autoWidth: false,
-        dom: 'rt<"d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mt-3 pt-3 border-top"ip>',
-        language: {
-          emptyTable: 'No student records found.',
-          zeroRecords: 'No matching student records found.'
-        },
+        layout: { topStart: null, topEnd: null, bottomStart: 'info', bottomEnd: 'paging' },
+        language: { emptyTable: 'No student records found.', zeroRecords: 'No matching student records found.' },
         drawCallback: function () {
-          $('#entriesSelect').val(String(this.api().page.len()));
+          $('#recordCount').text(this.api().rows().count());
         }
       });
 
-      $('#entriesSelect').on('change', function () {
-        table.page.len(Number(this.value)).draw();
-      });
-
-      $('#tableSearch').on('input', function () {
-        table.search(this.value).draw();
-      });
+      $('#entriesSelect').on('change', function () { table.page.len(Number(this.value)).draw(); });
+      $('#tableSearch').on('input', function () { table.search(this.value).draw(); });
     });
   </script>
 </body>

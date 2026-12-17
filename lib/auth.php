@@ -1,117 +1,105 @@
 <?php
 declare(strict_types=1);
 
-function authRespond(int $status, array $body): void
-{
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store');
-    echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-    exit;
-}
+require_once __DIR__ . '/helpers.php';
 
-function authConfiguration(): array
-{
-    $local = [];
-    $localConfigPath = dirname(__DIR__) . '/auth-config.local.php';
-    if (is_file($localConfigPath)) {
-        $loaded = require $localConfigPath;
-        if (is_array($loaded)) {
-            $local = $loaded;
-        }
-    }
+/*
+ * Stateless admin authentication: a signed, expiring, HttpOnly cookie
+ * (serverless functions cannot rely on PHP file sessions) + a CSRF token
+ * that must be sent in the X-CSRF-Token header for every write request.
+ */
 
+const AUTH_COOKIE = 'student_admin';
+const AUTH_LIFETIME = 28800; // 8 hours
+
+function authConfig(): array
+{
     $config = [
-        'username' => getenv('ADMIN_USER') ?: ($local['ADMIN_USER'] ?? ''),
-        'password' => getenv('ADMIN_PASS') ?: ($local['ADMIN_PASS'] ?? ''),
-        'secret' => getenv('APP_AUTH_SECRET') ?: ($local['APP_AUTH_SECRET'] ?? ''),
+        'username' => env('ADMIN_USER'),
+        'password' => env('ADMIN_PASS'),
+        'secret' => env('APP_AUTH_SECRET'),
     ];
-
     if ($config['username'] === '' || $config['password'] === '' || strlen($config['secret']) < 32) {
-        authRespond(500, ['message' => 'Admin login is not configured. Set ADMIN_USER, ADMIN_PASS, and a 32-character APP_AUTH_SECRET.']);
+        respond(500, ['message' => 'Admin login is not configured. Set ADMIN_USER, ADMIN_PASS and a 32+ character APP_AUTH_SECRET.']);
     }
-
     return $config;
 }
 
-function authBase64UrlEncode(string $value): string
+function base64UrlEncode(string $value): string
 {
     return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
 }
 
-function authCreateToken(array $config): array
+function base64UrlDecode(string $value)
 {
-    $payload = [
-        'username' => $config['username'],
-        'csrf' => bin2hex(random_bytes(32)),
-        'expires' => time() + 28800,
-    ];
-    $encodedPayload = authBase64UrlEncode(json_encode($payload, JSON_THROW_ON_ERROR));
-    $signature = authBase64UrlEncode(hash_hmac('sha256', $encodedPayload, $config['secret'], true));
-
-    return [$encodedPayload . '.' . $signature, $payload];
+    return base64_decode(strtr($value, '-_', '+/'), true);
 }
 
-function authCookieOptions(int $expires): array
+function authSign(string $value, string $secret): string
 {
-    return [
-        'expires' => $expires,
-        'path' => '/',
-        'secure' => getenv('VERCEL') === '1' || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
-        'httponly' => true,
-        'samesite' => 'Strict',
-    ];
+    return base64UrlEncode(hash_hmac('sha256', $value, $secret, true));
 }
 
 function authSetCookie(string $value, int $expires): void
 {
-    setcookie('student_admin', $value, authCookieOptions($expires));
+    $secure = env('VERCEL') === '1' || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    setcookie(AUTH_COOKIE, $value, [
+        'expires' => $expires,
+        'path' => '/',
+        'secure' => $secure,
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
 }
 
-function authCurrentSession(array $config): ?array
+function authLogin(array $config): void
 {
-    $token = $_COOKIE['student_admin'] ?? '';
-    $parts = explode('.', $token);
-    if (count($parts) !== 2) {
+    $payload = [
+        'username' => $config['username'],
+        'csrf' => bin2hex(random_bytes(32)),
+        'expires' => time() + AUTH_LIFETIME,
+    ];
+    $encoded = base64UrlEncode(json_encode($payload));
+    authSetCookie($encoded . '.' . authSign($encoded, $config['secret']), $payload['expires']);
+}
+
+function authLogout(): void
+{
+    authSetCookie('', time() - 3600);
+}
+
+function authSession(array $config): ?array
+{
+    $parts = explode('.', (string) ($_COOKIE[AUTH_COOKIE] ?? ''));
+    if (count($parts) !== 2 || !hash_equals(authSign($parts[0], $config['secret']), $parts[1])) {
         return null;
     }
 
-    $expectedSignature = authBase64UrlEncode(hash_hmac('sha256', $parts[0], $config['secret'], true));
-    if (!hash_equals($expectedSignature, $parts[1])) {
-        return null;
-    }
-
-    $encodedPayload = strtr($parts[0], '-_', '+/');
-    $payloadJson = base64_decode($encodedPayload, true);
-    if ($payloadJson === false) {
-        return null;
-    }
-
-    try {
-        $payload = json_decode($payloadJson, true, 512, JSON_THROW_ON_ERROR);
-    } catch (JsonException $exception) {
-        return null;
-    }
-
+    $json = base64UrlDecode($parts[0]);
+    $payload = $json === false ? null : json_decode($json, true);
     if (
         !is_array($payload)
-        || !isset($payload['username'], $payload['csrf'], $payload['expires'])
-        || !is_string($payload['username'])
-        || !is_string($payload['csrf'])
-        || !is_int($payload['expires'])
+        || !is_string($payload['username'] ?? null)
+        || !is_string($payload['csrf'] ?? null)
+        || !is_int($payload['expires'] ?? null)
         || $payload['expires'] < time()
         || !hash_equals($config['username'], $payload['username'])
     ) {
         return null;
     }
-
     return $payload;
 }
 
-function authRequireCsrf(array $session): void
+/* Stops the request unless it comes from a signed-in admin with a valid CSRF token. */
+function requireAdmin(): array
 {
-    $provided = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    if (!is_string($provided) || !hash_equals($session['csrf'], $provided)) {
-        authRespond(403, ['message' => 'Your session token expired. Refresh the page and try again.']);
+    $session = authSession(authConfig());
+    if ($session === null) {
+        respond(401, ['message' => 'Please sign in as admin to change student records.']);
     }
+    $csrf = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    if (!is_string($csrf) || !hash_equals($session['csrf'], $csrf)) {
+        respond(403, ['message' => 'Your session token expired. Refresh the page and try again.']);
+    }
+    return $session;
 }

@@ -76,7 +76,9 @@ function ensureSchema(PDO $pdo): void
             semester    VARCHAR(20)  NOT NULL,
             gpa         NUMERIC(3,2) NOT NULL CHECK (gpa >= 0 AND gpa <= 4),
             status      VARCHAR(20)  NOT NULL,
+            photo       TEXT         NOT NULL DEFAULT \'\',
             created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
         )'
     );
+    $pdo->exec("ALTER TABLE students ADD COLUMN IF NOT EXISTS photo TEXT NOT NULL DEFAULT ''");
 }

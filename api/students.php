@@ -14,7 +14,7 @@ require_once dirname(__DIR__) . '/lib/db.php';
  */
 
 const STUDENT_COLUMNS = "id, student_id, full_name, email, phone, to_char(dob, 'YYYY-MM-DD') AS dob,
-    gender, department, semester, gpa::text AS gpa, status";
+    gender, department, semester, gpa::text AS gpa, status, photo";
 
 function validateStudent(array $input): array
 {
@@ -61,6 +61,22 @@ function validateStudent(array $input): array
         respond(422, ['message' => 'GPA must be a number from 0.00 to 4.00.']);
     }
     $fields['gpa'] = number_format((float) $fields['gpa'], 2, '.', '');
+
+    // Optional student photo stored as a compressed base64 data URL.
+    $photo = $input['photo'] ?? '';
+    if (!is_string($photo)) {
+        respond(422, ['message' => 'Invalid student photo.']);
+    }
+    $photo = trim($photo);
+    if ($photo !== '') {
+        if (strlen($photo) > 524288) {
+            respond(422, ['message' => 'Student photo is too large. Please choose a smaller image.']);
+        }
+        if (!preg_match('/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/', $photo)) {
+            respond(422, ['message' => 'Student photo must be a valid JPG, PNG, WebP, or GIF image.']);
+        }
+    }
+    $fields['photo'] = $photo;
 
     return $fields;
 }
@@ -118,8 +134,8 @@ try {
             respond(409, ['message' => 'That Student ID is already in use.']);
         }
         $statement = $pdo->prepare(
-            'INSERT INTO students (student_id, full_name, email, phone, dob, gender, department, semester, gpa, status)
-             VALUES (:student_id, :full_name, :email, :phone, :dob, :gender, :department, :semester, :gpa, :status)
+            'INSERT INTO students (student_id, full_name, email, phone, dob, gender, department, semester, gpa, status, photo)
+             VALUES (:student_id, :full_name, :email, :phone, :dob, :gender, :department, :semester, :gpa, :status, :photo)
              RETURNING ' . STUDENT_COLUMNS
         );
         $statement->execute($fields);
@@ -135,7 +151,8 @@ try {
     $statement = $pdo->prepare(
         'UPDATE students
             SET student_id = :student_id, full_name = :full_name, email = :email, phone = :phone, dob = :dob,
-                gender = :gender, department = :department, semester = :semester, gpa = :gpa, status = :status
+                gender = :gender, department = :department, semester = :semester, gpa = :gpa, status = :status,
+                photo = :photo
           WHERE id = :id
           RETURNING ' . STUDENT_COLUMNS
     );

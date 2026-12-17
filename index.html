@@ -34,6 +34,8 @@
     .badge-active, .badge-gpa-high { background-color: var(--tea-green); color: var(--ink-dark); }
     .badge-leave, .badge-gpa-low { background-color: var(--papaya-whip); color: var(--ink-dark); }
     .badge-graduated, .badge-gpa-mid { background-color: var(--beige); color: var(--ink-dark); }
+    .student-avatar { width: 40px; height: 40px; object-fit: cover; border: 1px solid var(--light-bronze); background-color: var(--papaya-whip); color: var(--ink-dark); }
+    .photo-preview-trigger { cursor: pointer; }
   </style>
 </head>
 <body class="min-vh-100 d-flex flex-column">
@@ -96,6 +98,7 @@
           <table id="studentTable" class="table table-hover table-striped align-middle mb-0 w-100">
             <thead class="theme-table-head">
               <tr class="text-nowrap small text-uppercase">
+                <th scope="col">Photo</th>
                 <th scope="col">Student ID</th>
                 <th scope="col">Full Name</th>
                 <th scope="col">Email Address</th>
@@ -115,6 +118,20 @@
     </section>
   </main>
 
+  <div class="modal fade" id="photoModal" tabindex="-1" aria-labelledby="photoModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header py-2">
+          <h2 class="modal-title h6" id="photoModalTitle">Student Photo</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center p-3">
+          <img id="photoModalImg" src="" alt="Student photo" class="img-fluid rounded-3 border">
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer class="text-center small text-secondary pb-4">
     Student Records Management System &middot; Bootstrap 5 &middot; jQuery DataTables &middot; PHP &middot; Neon PostgreSQL
   </footer>
@@ -125,8 +142,19 @@
   <script src="https://cdn.datatables.net/2.3.4/js/dataTables.bootstrap5.min.js"></script>
   <script>
     $(function () {
+      const photoModal = new bootstrap.Modal('#photoModal');
+
       function escapeHtml(value) {
         return $('<span>').text(value == null ? '' : String(value)).html();
+      }
+
+      function avatarMarkup(src, alt) {
+        if (src) {
+          return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt || 'Student photo') +
+            '" class="rounded-circle student-avatar photo-preview-trigger">';
+        }
+        return '<span class="rounded-circle student-avatar d-inline-flex align-items-center justify-content-center" aria-label="No photo">' +
+          '<i class="bi bi-person-fill"></i></span>';
       }
 
       function textColumn(field, className) {
@@ -158,6 +186,12 @@
           }
         },
         columns: [
+          {
+            data: 'photo', orderable: false, searchable: false, className: 'text-nowrap',
+            render: function (value, type, row) {
+              return type === 'display' ? avatarMarkup(value, row.full_name) : '';
+            }
+          },
           textColumn('student_id', 'fw-semibold text-nowrap'),
           textColumn('full_name', 'fw-medium text-nowrap'),
           textColumn('email'),
@@ -186,6 +220,13 @@
 
       $('#entriesSelect').on('change', function () { table.page.len(Number(this.value)).draw(); });
       $('#tableSearch').on('input', function () { table.search(this.value).draw(); });
+      $('#studentTable tbody').on('click', '.photo-preview-trigger', function () {
+        const row = table.row($(this).closest('tr')).data();
+        if (!row || !row.photo) return;
+        $('#photoModalTitle').text(row.full_name || 'Student Photo');
+        $('#photoModalImg').attr('src', row.photo);
+        photoModal.show();
+      });
     });
   </script>
 </body>

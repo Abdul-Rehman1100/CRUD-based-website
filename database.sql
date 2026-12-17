@@ -13,8 +13,11 @@ CREATE TABLE IF NOT EXISTS students (
   semester    VARCHAR(20)  NOT NULL,
   gpa         NUMERIC(3,2) NOT NULL CHECK (gpa >= 0 AND gpa <= 4),
   status      VARCHAR(20)  NOT NULL,
+  photo       TEXT         NOT NULL DEFAULT '',
   created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE students ADD COLUMN IF NOT EXISTS photo TEXT NOT NULL DEFAULT '';
 
 -- Optional sample data (safe to run more than once)
 INSERT INTO students (student_id, full_name, email, phone, dob, gender, department, semester, gpa, status) VALUES

@@ -27,6 +27,13 @@ The API defaults to XAMPP MySQL at `127.0.0.1:3307`, database
 settings differ, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS`
 in the Apache environment before it starts.
 
+## GitHub Pages
+
+GitHub Pages can publish the static `index.html`, but it cannot execute
+`api.php` or connect to MySQL. CRUD requests therefore will not save from the
+`github.io` URL. Use the XAMPP URL above, or host the PHP API and MySQL database
+on a server that supports them and configure the frontend to use that API.
+
 ## Features
 
 - Lists all 10 student fields from MySQL in a searchable, sortable,

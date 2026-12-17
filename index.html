@@ -216,6 +216,13 @@
         $feedback.addClass('d-none').text('');
       }
 
+      function requestErrorMessage(xhr, fallback) {
+        if (window.location.hostname.toLowerCase().endsWith('github.io')) {
+          return 'GitHub Pages only hosts static files; it cannot run api.php or connect to MySQL. For saving records, open this project through XAMPP at http://localhost/CRUD-based-website/, or deploy the PHP API and database to PHP/MySQL hosting.';
+        }
+        return xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : fallback;
+      }
+
       function textInput(name, value, type, extra) {
         return '<input class="form-control form-control-sm" name="' + name + '" type="' + type +
           '" value="' + escapeHtml(value) + '" ' + extra + '>';
@@ -273,10 +280,7 @@
           url: 'api.php',
           dataSrc: 'data',
           error: function (xhr) {
-            const message = xhr.responseJSON && xhr.responseJSON.message
-              ? xhr.responseJSON.message
-              : 'Unable to load student records. Check that Apache and MySQL are running.';
-            showMessage(message, 'danger');
+            showMessage(requestErrorMessage(xhr, 'Unable to load student records. Check that Apache and MySQL are running.'), 'danger');
           }
         },
         columns: [
@@ -403,10 +407,7 @@
             }
             clearMessage();
           }).fail(function (xhr) {
-            const message = xhr.responseJSON && xhr.responseJSON.message
-              ? xhr.responseJSON.message
-              : 'The student could not be saved. Please try again.';
-            showMessage(message, 'danger');
+            showMessage(requestErrorMessage(xhr, 'The student could not be saved. Please try again.'), 'danger');
             $button.prop('disabled', false);
           });
           return;
@@ -424,10 +425,7 @@
             row.remove().draw(false);
             clearMessage();
           }).fail(function (xhr) {
-            const message = xhr.responseJSON && xhr.responseJSON.message
-              ? xhr.responseJSON.message
-              : 'The student could not be deleted. Please try again.';
-            showMessage(message, 'danger');
+            showMessage(requestErrorMessage(xhr, 'The student could not be deleted. Please try again.'), 'danger');
             $button.prop('disabled', false);
           });
         }
